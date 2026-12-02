@@ -25,6 +25,8 @@ function publicUser(user) {
     name: user.name,
     email: user.email,
     businessName: user.businessName,
+    // Settings uses this to offer "Change password" or "Set a password".
+    hasPassword: user.hasPassword !== false,
     businessLogo: user.businessLogo?.path
       ? { url: user.businessLogo.path, uploadedAt: user.businessLogo.uploadedAt }
       : null,

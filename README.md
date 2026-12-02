@@ -44,8 +44,8 @@ Event Sync/
       controllers/        HTTP in/out only
       middleware/         auth, errorHandler, rateLimit
       models/             User, Client, Event, Task, Vendor, EventVendor, ActionItem
-      routes/             auth, client, event, profile, vendor, meta, action, dashboard, export, search
-      services/           authService, clientService, profileService, storageService, vendorService, assignmentService, actionEngine, actionService, dashboardService, eventService, csvService, exportService, searchService
+      routes/             auth, oauth, client, event, profile, vendor, meta, action, dashboard, export, search
+      services/           authService, oauthService, clientService, profileService, storageService, vendorService, assignmentService, actionEngine, actionService, dashboardService, eventService, csvService, exportService, searchService
       utils/              validation, apiResponse, asyncHandler, httpError, pagination
     scripts/              seed.js (demo data)
     tests/                API tests with an in-memory MongoDB
@@ -80,6 +80,9 @@ npm run dev                 # http://localhost:5173
 | `CLIENT_URL` | No | Allowed CORS origin(s), comma-separated, defaults to `http://localhost:5173` |
 | `NODE_ENV` | No | `development` or `production` |
 | `UPLOAD_DIR` | No | Folder for uploaded files, defaults to `uploads` |
+| `GOOGLE_CLIENT_ID` | No | Enables "Continue with Google" when set with the secret |
+| `GOOGLE_CLIENT_SECRET` | No | Secret from the same Google OAuth client |
+| `GOOGLE_REDIRECT_URI` | No | Must match Google Cloud exactly, defaults to `http://localhost:5000/api/auth/google/callback` |
 | `SEED_EMAIL` | No | Demo planner email for `npm run seed`, defaults to `demo@eventsync.test` |
 | `SEED_PASSWORD` | No | Demo planner password; when omitted a random one is printed once |
 
@@ -87,7 +90,8 @@ npm run dev                 # http://localhost:5173
 
 ## API
 
-Every route except register and login requires `Authorization: Bearer <token>`.
+Every route except register, login, the Google sign-in routes and the provider
+list requires `Authorization: Bearer <token>`.
 All responses use `{ success, data, message }`.
 
 The full request and response reference for every endpoint is in [`server/API.md`](server/API.md).
@@ -99,6 +103,9 @@ The full request and response reference for every endpoint is in [`server/API.md
 | `POST` | `/api/auth/register` | Create a planner account |
 | `POST` | `/api/auth/login` | Log in and receive a JWT |
 | `GET` | `/api/auth/me` | Current planner and profile |
+| `GET` | `/api/auth/providers` | Which social buttons to show (public) |
+| `GET` | `/api/auth/google/start` | Begin Google sign-in (public, redirects to Google) |
+| `GET` | `/api/auth/google/callback` | Google returns here, then redirects to `/auth/callback` |
 | `PUT` | `/api/auth/planner-profile` | Save event-type preferences and onboarding state |
 
 ### Profile and media

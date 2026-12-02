@@ -51,11 +51,12 @@ export async function updatePlannerProfile(userId, body) {
   return getPublicUser(user);
 }
 
-// Changes the password and returns a fresh token so this session stays logged in.
+// Changes the password and returns a fresh token so this session stays
+// logged in. A Google-only account has no current password to confirm, so the
+// same endpoint sets its first one (guarded by the Bearer token).
 export async function changePlannerPassword(userId, body) {
-  const { currentPassword, newPassword } = body;
+  const { currentPassword, newPassword } = body || {};
 
-  if (typeof currentPassword !== 'string' || !currentPassword) throw httpError('Current password is required');
   if (typeof newPassword !== 'string' || !newPassword) throw httpError('New password is required');
   if (newPassword.length < PASSWORD_MIN_LENGTH) {
     throw httpError(`Password must be at least ${PASSWORD_MIN_LENGTH} characters`);
@@ -64,12 +65,16 @@ export async function changePlannerPassword(userId, body) {
   const user = await User.findById(userId).select('+password');
   if (!user) throw httpError('Planner account not found', 404);
 
-  if (!await user.comparePassword(currentPassword)) throw httpError('Current password is incorrect', 401);
-  if (await user.comparePassword(newPassword)) {
-    throw httpError('New password must be different from the current password');
+  if (user.hasPassword !== false) {
+    if (typeof currentPassword !== 'string' || !currentPassword) throw httpError('Current password is required');
+    if (!await user.comparePassword(currentPassword)) throw httpError('Current password is incorrect', 401);
+    if (await user.comparePassword(newPassword)) {
+      throw httpError('New password must be different from the current password');
+    }
   }
 
   user.password = newPassword;
+  user.hasPassword = true;
   user.passwordChangedAt = new Date();
   await user.save();
 

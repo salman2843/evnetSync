@@ -65,6 +65,9 @@ describe('clients', () => {
       .send({ name: 'Ravi Kumar', phone: '+919876543210' });
     const clientId = clientRes.body.data.client._id;
 
+    // Relative date so the fixture does not become "in the past" over time.
+    const startAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
     await request(app)
       .post('/api/events')
       .set(auth(token))
@@ -72,7 +75,7 @@ describe('clients', () => {
         clientId,
         title: 'Ravi Wedding',
         eventTypeId: 'wedding',
-        startAt: '2026-12-01T10:00:00.000Z'
+        startAt
       });
 
     const deleteRes = await request(app).delete(`/api/clients/${clientId}`).set(auth(token));

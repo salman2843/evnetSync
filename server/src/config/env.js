@@ -20,7 +20,16 @@ export const config = {
   get jwtSecret() { return process.env.JWT_SECRET || ''; },
   get clientUrls() { return toList(process.env.CLIENT_URL, 'http://localhost:5173'); },
   get uploadDir() { return process.env.UPLOAD_DIR || 'uploads'; },
-  get maxUploadBytes() { return 2 * 1024 * 1024; }
+  get maxUploadBytes() { return 2 * 1024 * 1024; },
+
+  // Google sign-in is optional: leaving both values empty simply hides the
+  // button. The redirect URI must exactly match the one in Google Cloud.
+  get googleClientId() { return process.env.GOOGLE_CLIENT_ID || ''; },
+  get googleClientSecret() { return process.env.GOOGLE_CLIENT_SECRET || ''; },
+  get googleRedirectUri() {
+    return process.env.GOOGLE_REDIRECT_URI || `http://localhost:${this.port}/api/auth/google/callback`;
+  },
+  get googleOAuthEnabled() { return Boolean(this.googleClientId && this.googleClientSecret); }
 };
 
 // Fail fast at boot with one clear message instead of a 500 on the first request.
@@ -31,5 +40,12 @@ export function validateEnv() {
       `Missing required environment variables: ${missing.join(', ')}. ` +
       'Copy server/.env.example to server/.env and fill in the values.'
     );
+  }
+
+  // Half-configured Google sign-in is almost always a copy/paste mistake.
+  const hasGoogleId = Boolean(process.env.GOOGLE_CLIENT_ID);
+  const hasGoogleSecret = Boolean(process.env.GOOGLE_CLIENT_SECRET);
+  if (hasGoogleId !== hasGoogleSecret) {
+    throw new Error('GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set together.');
   }
 }

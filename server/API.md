@@ -48,17 +48,33 @@ Actions are returned as a priority-sorted feed rather than a paginated list; use
 | --- | --- | --- | --- |
 | `POST` | `/auth/register` | `{ name, email, password, businessName? }` | Password 8+ characters; returns `{ user, token }` |
 | `POST` | `/auth/login` | `{ email, password }` | Returns `{ user, token }`; token lasts 7 days |
-| `GET` | `/auth/me` | — | Returns `{ user }` with `businessLogo` |
+| `GET` | `/auth/me` | - | Returns `{ user }` with `businessLogo` |
+| `GET` | `/auth/providers` | - | Public; returns `{ providers: ['google'] }` when Google is configured |
+| `GET` | `/auth/google/start` | - | Public; redirects to Google with a signed `state` |
+| `GET` | `/auth/google/callback` | - | Public; Google returns here, then redirects to `<CLIENT_URL>/auth/callback` |
 | `PUT` | `/auth/planner-profile` | `{ eventTypeIds?, timeZone?, currency?, completeOnboarding? }` | Kept for the existing client onboarding flow |
 
-`user` contains `id`, `name`, `email`, `businessName`, `businessLogo`, `plannerProfile`, and `createdAt`. `businessLogo` is `{ url, uploadedAt } | null`, where `url` is a local path such as `/uploads/logos/<id>.png`.
+`user` contains `id`, `name`, `email`, `businessName`, `hasPassword`, `businessLogo`, `plannerProfile`, and `createdAt`. `businessLogo` is `{ url, uploadedAt } | null`, where `url` is a local path such as `/uploads/logos/<id>.png`. `hasPassword` is `false` for planners created through Google until they set a password.
+
+### Google sign-in
+
+1. `GET /auth/google/start` signs a 10-minute `state` (also stored in an httpOnly cookie) and redirects to Google.
+2. Google sends the planner back to `/auth/google/callback` with a one-time code.
+3. The API exchanges the code, reads `sub`, `email`, `email_verified` and `name`, then links or creates the planner.
+4. The browser lands on `<CLIENT_URL>/auth/callback#token=<jwt>` or `<CLIENT_URL>/auth/callback#error=<code>`.
+
+Error codes: `not_configured`, `denied`, `state`, `email_missing`, `email_unverified`, `email_taken`, `failed`.
+
+Rules: only a verified email is accepted; a matching password account is linked to Google (the password is kept); a new account is created without a password; provider access tokens are never stored.
+
+Setup: create a Web application OAuth client in Google Cloud, add `GOOGLE_REDIRECT_URI` as an authorized redirect URI, then set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `server/.env`. Without both values the provider list is empty and the consent screen never starts.
 
 ## Profile and media
 
 | Method | Route | Body | Notes |
 | --- | --- | --- | --- |
 | `PATCH` | `/profile` | `{ name?, businessName?, timeZone?, currency? }` | At least one field required |
-| `PUT` | `/profile/password` | `{ currentPassword, newPassword }` | Returns a fresh `{ user, token }`; older tokens stop working |
+| `PUT` | `/profile/password` | `{ currentPassword?, newPassword }` | Returns a fresh `{ user, token }`; older tokens stop working. `currentPassword` is required unless the account has no password yet (Google-only), in which case this sets the first one |
 | `POST` | `/profile/logo` | `multipart/form-data`, field `logo` | PNG, JPEG, or WebP; 2 MB max; magic bytes checked |
 | `DELETE` | `/profile/logo` | — | Removes the logo field and deletes the file |
 

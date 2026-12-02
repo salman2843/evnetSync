@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import mongoose from 'mongoose';
 import { config } from './src/config/env.js';
 import authRoutes from './src/routes/authRoutes.js';
+import oauthRoutes from './src/routes/oauthRoutes.js';
 import actionRoutes from './src/routes/actionRoutes.js';
 import clientRoutes from './src/routes/clientRoutes.js';
 import dashboardRoutes from './src/routes/dashboardRoutes.js';
@@ -41,6 +42,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/auth', oauthRoutes);
 app.use('/api/actions', actionRoutes);
 app.use('/api/clients', clientRoutes);
 app.use('/api/dashboard', dashboardRoutes);
