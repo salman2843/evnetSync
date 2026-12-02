@@ -9,6 +9,7 @@ import Dashboard from './pages/Dashboard.jsx';
 import EventDetail from './pages/EventDetail.jsx';
 import Events from './pages/Events.jsx';
 import Login from './pages/Login.jsx';
+import OAuthCallback from './pages/OAuthCallback.jsx';
 import Register from './pages/Register.jsx';
 import Settings from './pages/Settings.jsx';
 import Vendors from './pages/Vendors.jsx';
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="/" element={<HomeRedirect />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/auth/callback" element={<OAuthCallback />} />
           <Route path="/dashboard" element={privatePage(<Dashboard />)} />
 
           <Route path="/actions" element={privatePage(<Actions />)} />

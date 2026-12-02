@@ -10,6 +10,8 @@ const SIZES = {
 const VARIANTS = {
   primary:
     'bg-brand text-white shadow-button hover:bg-brand-hover focus-visible:ring-brand',
+  secondary:
+    'border border-line bg-surface text-ink hover:bg-wash focus-visible:ring-brand/40',
   ghost:
     'text-ink-soft hover:bg-wash focus-visible:ring-brand/40'
 };

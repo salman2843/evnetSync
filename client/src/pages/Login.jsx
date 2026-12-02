@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import AuthPanel from '../components/auth/AuthPanel.jsx';
+import OAuthButtons from '../components/auth/OAuthButtons.jsx';
 import BrandMark from '../components/BrandMark.jsx';
 import FullScreenLoader from '../components/FullScreenLoader.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -96,8 +97,10 @@ export default function Login() {
             </p>
           </div>
 
+          <OAuthButtons className="panel-enter mt-8" />
+
           <form
-            className="panel-enter mt-9 space-y-5"
+            className="panel-enter mt-6 space-y-5"
             style={{ animationDelay: '80ms' }}
             onSubmit={handleSubmit}
             noValidate

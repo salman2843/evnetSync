@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import AuthPanel from '../components/auth/AuthPanel.jsx';
+import OAuthButtons from '../components/auth/OAuthButtons.jsx';
 import BrandMark from '../components/BrandMark.jsx';
 import FullScreenLoader from '../components/FullScreenLoader.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -54,7 +55,6 @@ export default function Register() {
 
   const [values, setValues] = useState({
     name: '',
-    businessName: '',
     email: '',
     password: '',
     confirmPassword: ''
@@ -92,9 +92,7 @@ export default function Register() {
       await register({
         name: values.name.trim(),
         email: values.email.trim(),
-        password: values.password,
-        // The API treats an absent business name as "not set yet".
-        ...(values.businessName.trim() ? { businessName: values.businessName.trim() } : {})
+        password: values.password
       });
       navigate('/dashboard', { replace: true });
     } catch (error) {
@@ -141,8 +139,10 @@ export default function Register() {
             </p>
           </div>
 
+          <OAuthButtons className="panel-enter mt-8" />
+
           <form
-            className="panel-enter mt-8 space-y-4"
+            className="panel-enter mt-6 space-y-4"
             style={{ animationDelay: '80ms' }}
             onSubmit={handleSubmit}
             noValidate
@@ -167,17 +167,6 @@ export default function Register() {
               value={values.name}
               onChange={handleChange}
               error={errors.name}
-            />
-
-            <TextField
-              id="register-business"
-              name="businessName"
-              label="Business name"
-              autoComplete="organization"
-              placeholder="Your business name"
-              hint="Optional. Shown on your profile."
-              value={values.businessName}
-              onChange={handleChange}
             />
 
             <TextField

@@ -9,7 +9,9 @@ const PASSWORD_MIN_LENGTH = 8;
 
 // Changing the password invalidates older sessions, so the API hands back a
 // fresh token. Settings swaps it into the auth context to stay signed in here.
-export default function PasswordForm({ onSaved, notify }) {
+// A planner who first signed in with Google has no password yet: the same form
+// then sets the first one, without asking for a current password.
+export default function PasswordForm({ onSaved, notify, hasPassword = true }) {
   const [values, setValues] = useState({
     currentPassword: '',
     newPassword: '',
@@ -32,11 +34,11 @@ export default function PasswordForm({ onSaved, notify }) {
     if (saving) return;
 
     const nextErrors = {};
-    if (!values.currentPassword) nextErrors.currentPassword = 'Enter your current password.';
+    if (hasPassword && !values.currentPassword) nextErrors.currentPassword = 'Enter your current password.';
     if (!values.newPassword) nextErrors.newPassword = 'Choose a new password.';
     else if (values.newPassword.length < PASSWORD_MIN_LENGTH) {
       nextErrors.newPassword = `Use at least ${PASSWORD_MIN_LENGTH} characters.`;
-    } else if (values.newPassword === values.currentPassword) {
+    } else if (hasPassword && values.newPassword === values.currentPassword) {
       nextErrors.newPassword = 'Choose a password different from the current one.';
     }
     if (!values.confirmPassword) nextErrors.confirmPassword = 'Repeat the new password.';
@@ -51,15 +53,25 @@ export default function PasswordForm({ onSaved, notify }) {
     setSaving(true);
 
     try {
-      const result = await changePassword({
-        currentPassword: values.currentPassword,
-        newPassword: values.newPassword
-      });
+      const result = await changePassword(
+        hasPassword
+          ? { currentPassword: values.currentPassword, newPassword: values.newPassword }
+          : { newPassword: values.newPassword }
+      );
       onSaved(result.user, result.token);
       setValues({ currentPassword: '', newPassword: '', confirmPassword: '' });
-      notify('Your password is updated. Other sessions have been signed out.');
+      notify(
+        hasPassword
+          ? 'Your password is updated. Other sessions have been signed out.'
+          : 'Your password is set. You can now sign in with email as well.'
+      );
     } catch (error) {
-      setFormError(getErrorMessage(error, 'Could not change your password. Try again.'));
+      setFormError(
+        getErrorMessage(
+          error,
+          hasPassword ? 'Could not change your password. Try again.' : 'Could not set your password. Try again.'
+        )
+      );
     } finally {
       setSaving(false);
     }
@@ -68,17 +80,23 @@ export default function PasswordForm({ onSaved, notify }) {
   return (
     <Panel
       id="password"
-      title="Password"
-      description="Use at least 8 characters. Other devices will need to sign in again."
+      title={hasPassword ? 'Password' : 'Set a password'}
+      description={
+        hasPassword
+          ? 'Use at least 8 characters. Other devices will need to sign in again.'
+          : 'You signed in with Google. Add a password to sign in with your email too.'
+      }
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        <PasswordField
-          label="Current password"
-          value={values.currentPassword}
-          onChange={handleChange('currentPassword')}
-          error={errors.currentPassword}
-          autoComplete="current-password"
-        />
+        {hasPassword ? (
+          <PasswordField
+            label="Current password"
+            value={values.currentPassword}
+            onChange={handleChange('currentPassword')}
+            error={errors.currentPassword}
+            autoComplete="current-password"
+          />
+        ) : null}
         <PasswordField
           label="New password"
           value={values.newPassword}
@@ -105,7 +123,7 @@ export default function PasswordForm({ onSaved, notify }) {
 
         <div className="flex justify-end pt-1">
           <Button type="submit" size="sm" loading={saving}>
-            Change password
+            {hasPassword ? 'Change password' : 'Set password'}
           </Button>
         </div>
       </form>

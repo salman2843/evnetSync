@@ -107,7 +107,8 @@ client/src/
                   vendors.js, meta.js, dashboard.js, actions.js, events.js,
                   profile.js
   components/
-    auth/         AuthPanel (shared dark panel for login and register)
+    auth/         AuthPanel (shared dark panel for login and register),
+                  OAuthButtons (Google, hidden unless the API enables it)
     clients/      ClientCard, ClientStatusPill, ClientForm, ClientsToolbar,
                   ClientsSkeleton, ClientsEmpty
     vendors/      VendorCard, VendorForm, VendorsToolbar, VendorsSkeleton,
@@ -125,16 +126,16 @@ client/src/
                   Badge, Panel, Skeleton, Drawer, ConfirmDialog, Toast,
                   FilterChips, ChoiceFilter, MultiSelectChips
     BrandMark, BusinessMark (logo / monogram), FullScreenLoader, ProtectedRoute
-  context/        AuthContext.jsx (token, user, login, register, logout,
-                  updateUser)
+  context/        AuthContext.jsx (token, user, login, register,
+                  loginWithToken, logout, updateUser)
   hooks/          useDashboardSummary.js, useClients.js, useVendors.js,
                   useEvents.js, useEvent.js, useDebouncedValue.js, useToast.js
   lib/            apiError.js, assets.js (API origin for uploads), contact.js
                   (wa.me/tel/mailto), format.js, events.js (countdown, month
                   grouping, progress, datetime-local), labels.js (enums),
                   validation.js (phone/email), usePageTitle.js
-  pages/          Login, Register, Dashboard, Clients, Vendors, Events,
-                  EventDetail, Settings
+  pages/          Login, Register, OAuthCallback, Dashboard, Clients, Vendors,
+                  Events, EventDetail, Settings
   App.jsx         routes and the guarded-page helper
   index.css       Tailwind layers, focus, selection, motion
   main.jsx        React root
@@ -226,6 +227,10 @@ member since), **Your business** (business name and logo) and **Password**.
   empty name.
 - Changing the password swaps the fresh token from `PUT /profile/password` into
   the auth context, so this session stays signed in while older ones drop.
+- A planner who signed in with Google has no password yet, so the same panel
+  becomes **Set a password** (current-password field hidden, no "must differ"
+  check) and sends only `newPassword`. After success it returns to the normal
+  change form.
 - `BusinessMark` (`components/BusinessMark.jsx`) is shared by the sidebar and
   the phone account menu. Reuse it for invoices or exports instead of building
   another monogram.
@@ -351,12 +356,23 @@ never juggles the country code itself. The server still stores one E.164 string.
 ### Auth
 
 - Token key: `eventsync_token` (do not rename; it is the agreed contract).
-- `useAuth()` exposes `{ user, token, loading, login, register, logout }`.
+- `useAuth()` exposes `{ user, token, loading, login, register, loginWithToken, logout, updateUser }`.
 - Registering stores the returned token and signs the planner in immediately.
 - A stored token is exchanged for a user with `GET /auth/me` on first load.
 - Wrap private routes in `<ProtectedRoute>` and inside `<AppShell>`; use the
   `privatePage(element)` helper in `App.jsx`.
 - `AuthContext` clears the token when `/auth/me` fails.
+- **Google sign-in** is a full-page redirect, not a popup: `<OAuthButtons>` links
+  to `${API origin}/api/auth/google/start`, Google returns to the API, and the
+  API redirects to `/auth/callback#token=…` (or `#error=<code>`). The callback
+  page reads the fragment, calls `loginWithToken`, replaces the history entry to
+  strip the hash, then goes to `/dashboard`. The token never appears in a query
+  string.
+- `<OAuthButtons>` asks `GET /auth/providers` and renders nothing (including the
+  divider) when Google is not configured, so the email form is the whole screen.
+  Never hardcode the client id or secret in the client.
+- Google accounts are created without a password; the Settings password panel
+  offers **Set a password** until one exists.
 
 ### Screens
 
@@ -408,8 +424,9 @@ shown on the email input, not in the form banner.
 
 | Route | Status | Backend |
 | --- | --- | --- |
-| `/login` | Built | `POST /auth/login` |
-| `/register` | Built | `POST /auth/register` |
+| `/login` | Built | `POST /auth/login`, `GET /auth/providers`, `GET /auth/google/start` |
+| `/register` | Built | `POST /auth/register`, `GET /auth/providers`, `GET /auth/google/start` |
+| `/auth/callback` | Built | `GET /auth/me` (exchanges the fragment token) |
 | `/dashboard` | Built | `GET /dashboard/summary`, `POST /actions/regenerate`, `PATCH /actions/:id` |
 | `/actions` | Built | `GET /actions`, `POST /actions`, `PATCH /actions/:id`, `POST /actions/regenerate` |
 | `/clients` | Built | `GET /clients` (search, status, sort, page), `POST /clients`, `PUT /clients/:id`, `DELETE /clients/:id` |

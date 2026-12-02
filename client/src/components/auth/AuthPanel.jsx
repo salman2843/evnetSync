@@ -35,7 +35,9 @@ export default function AuthPanel({
         <span className="font-display text-[1.35rem] tracking-[-0.01em] text-canvas">EventSync</span>
       </div>
 
-      <div className="relative mt-auto max-w-[30rem]">
+      {/* Centred in the space under the mark, so the gap above and below the
+          copy is even on tall screens instead of pooling beneath the logo. */}
+      <div className="relative flex max-w-[30rem] flex-1 flex-col justify-center py-10">
         <p className="font-display text-[2.75rem] leading-[1.06] tracking-[-0.025em] text-canvas xl:text-[3.15rem]">
           {headline}
         </p>

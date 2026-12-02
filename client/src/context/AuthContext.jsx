@@ -66,6 +66,27 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
+  // The Google callback page arrives with a token and no user object. Store it
+  // first (the Axios interceptor reads it at request time), load the planner,
+  // then update state once. skipNextFetch avoids a second /me and the loader.
+  async function loginWithToken(nextToken) {
+    if (!nextToken) throw new Error('Missing sign-in token');
+
+    localStorage.setItem(TOKEN_KEY, nextToken);
+    try {
+      const currentUser = await meRequest();
+      skipNextFetch.current = true;
+      setToken(nextToken);
+      setUser(currentUser);
+      return currentUser;
+    } catch (error) {
+      localStorage.removeItem(TOKEN_KEY);
+      setToken(null);
+      setUser(null);
+      throw error;
+    }
+  }
+
   function logout() {
     localStorage.removeItem(TOKEN_KEY);
     setToken(null);
@@ -84,7 +105,7 @@ export function AuthProvider({ children }) {
     }
   }
 
-  const value = { user, token, loading, login, register, logout, updateUser };
+  const value = { user, token, loading, login, register, loginWithToken, logout, updateUser };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

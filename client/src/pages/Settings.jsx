@@ -38,7 +38,11 @@ export default function Settings() {
           <BusinessForm user={user} onSaved={updateUser} notify={notify} />
         </div>
 
-        <PasswordForm onSaved={updateUser} notify={notify} />
+        <PasswordForm
+          hasPassword={user.hasPassword !== false}
+          onSaved={updateUser}
+          notify={notify}
+        />
       </div>
     </div>
   );
