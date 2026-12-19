@@ -130,11 +130,12 @@ client/src/
   context/        AuthContext.jsx (token, user, login, register,
                   loginWithToken, logout, updateUser)
   hooks/          useDashboardSummary.js, useClients.js, useVendors.js,
-                  useEvents.js, useEvent.js, useDebouncedValue.js, useToast.js
+                  useEvents.js, useEvent.js, useDebouncedValue.js, useToast.js,
+                  useMinDateTime.js (current minute for datetime-local min)
   lib/            apiError.js, assets.js (API origin for uploads), contact.js
                   (wa.me/tel/mailto), format.js, events.js (countdown, month
-                  grouping, progress, datetime-local), labels.js (enums),
-                  validation.js (phone/email), usePageTitle.js
+                  grouping, progress, datetime-local + past check), labels.js
+                  (enums), validation.js (phone/email), usePageTitle.js
   pages/          Login, Register, OAuthCallback, Dashboard, Clients, Vendors,
                   Events, EventDetail, Settings
   App.jsx         routes and the guarded-page helper
@@ -281,7 +282,9 @@ counts and filters in `lib/actionFilters.js`, so switching tabs is instant.
 - **Refresh suggestions** runs the shared action engine, then reloads the list.
 - **Add action** opens the shared `Drawer`: title, optional event, optional due
   time with Today / Tomorrow / In a week chips, priority and notes. Only the title
-  is required.
+  is required. The due picker's `min` is the current minute, past values are
+  rejected on submit, and the quick chips always land in the future (Today is
+  9:00 while still ahead, otherwise the next full hour up to 23:59).
 - Loading, empty, error and "last list still shown" states follow the other list
   screens. Every filter has its own empty sentence.
 
@@ -301,7 +304,9 @@ back button keeps the section; on a phone the bar sticks under the app header.
   open steps come first and finished ones stay visible, struck through. The
   header shows progress and how many steps are overdue. **Add suggested** restores
   the event type's checklist and skips titles already present, so it is safe to
-  click twice.
+  click twice. Task due pickers always use the current minute as `min`; an
+  existing overdue task keeps its old due date when saved unchanged, but cannot
+  be moved to a past time.
 - **Vendors** — assign a vendor from the vendor book, then track status
   (considering / contacted / booked / declined), service, agreed amount and notes.
   Status changes save straight from the row; the drawer edits the rest. Removing
@@ -327,9 +332,11 @@ off.
 - Event types come from `GET /meta/event-types`. Types with `subtypes` (wedding
   functions, festivals) get a second picker; **Other** reveals a name field, and
   that name is what the calendar and detail header show.
-- Past dates are unavailable: the input's `min` is the current minute and the
-  form repeats the server rule. Editing an event that already happened keeps its
-  own date selectable, so fixing its venue does not force a reschedule.
+- Past dates and times are unavailable: the input's `min` is always the current
+  minute (refreshed by `useMinDateTime` every 30 s) and the form repeats the rule
+  with `isPastDateTime`. An existing past event can still be saved unchanged
+  while fixing its venue, so it does not force a reschedule; any new or changed
+  date must be now or later.
 - Budgets are rupees only, so there is no currency picker; the form sends `INR`.
 - `lib/events.js` owns `toDateTimeLocal`, because `datetime-local` needs local
   wall-clock time while the API stores ISO.

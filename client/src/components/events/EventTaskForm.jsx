@@ -4,8 +4,9 @@ import Button from '../ui/Button.jsx';
 import Select from '../ui/Select.jsx';
 import TextField from '../ui/TextField.jsx';
 import { createTask, updateTask } from '../../api/events.js';
+import useMinDateTime from '../../hooks/useMinDateTime.js';
 import getErrorMessage from '../../lib/apiError.js';
-import { toDateTimeLocal } from '../../lib/events.js';
+import { isPastDateTime, toDateTimeLocal } from '../../lib/events.js';
 import { TASK_PRIORITY_ORDER, TASK_PRIORITY } from '../../lib/labels.js';
 
 function initialValues(task) {
@@ -16,12 +17,18 @@ function initialValues(task) {
   };
 }
 
-function validate(values) {
+function validate(values, { editing, originalDue }) {
   const errors = {};
   if (!values.title.trim()) errors.title = 'Enter a task name.';
   else if (values.title.trim().length > 160) errors.title = 'Keep the task name to 160 characters.';
-  if (values.dueAt && Number.isNaN(new Date(values.dueAt).getTime())) {
-    errors.dueAt = 'Enter a valid due date.';
+  if (values.dueAt) {
+    if (Number.isNaN(new Date(values.dueAt).getTime())) {
+      errors.dueAt = 'Enter a valid due date.';
+    } else if (isPastDateTime(values.dueAt) && !(editing && values.dueAt === originalDue)) {
+      // An overdue task may keep its existing due date while other fields are
+      // edited, but no task can be moved to a different past date and time.
+      errors.dueAt = 'Choose now or a later date and time.';
+    }
   }
   return errors;
 }
@@ -30,6 +37,10 @@ function validate(values) {
 // sits at the bottom of the list rather than pretending to have a deadline.
 export default function EventTaskForm({ eventId, task, onSaved, onCancel }) {
   const editing = Boolean(task);
+  const originalDue = task?.dueAt ? toDateTimeLocal(task.dueAt) : '';
+  // The picker's min is always the current minute, so no past slot is offered.
+  // An existing overdue task can still be saved unchanged (see validate).
+  const minDue = useMinDateTime();
   const [values, setValues] = useState(() => initialValues(task));
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
@@ -47,7 +58,7 @@ export default function EventTaskForm({ eventId, task, onSaved, onCancel }) {
     submitEvent.preventDefault();
     if (saving) return;
 
-    const nextErrors = validate(values);
+    const nextErrors = validate(values, { editing, originalDue });
     setErrors(nextErrors);
     setFormError('');
     if (nextErrors.title) {
@@ -105,7 +116,8 @@ export default function EventTaskForm({ eventId, task, onSaved, onCancel }) {
             name="dueAt"
             type="datetime-local"
             label="Due"
-            hint="Optional."
+            min={minDue}
+            hint="Optional. Choose now or a later date and time."
             value={values.dueAt}
             onChange={handleChange}
             error={errors.dueAt}

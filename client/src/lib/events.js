@@ -83,3 +83,15 @@ export function toDateTimeLocal(value) {
     `${pad(date.getHours())}:${pad(date.getMinutes())}`
   ].join('T');
 }
+
+// A datetime-local value drops seconds, so the current minute still counts as
+// "now" and anything from an earlier minute is in the past. Forms use this to
+// repeat the min attribute rule on submit.
+export function isPastDateTime(value, now = new Date()) {
+  if (!value) return false;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return false;
+  const currentMinute = new Date(now);
+  currentMinute.setSeconds(0, 0);
+  return date.getTime() < currentMinute.getTime();
+}

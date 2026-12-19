@@ -6,8 +6,9 @@ import TextField from '../ui/TextField.jsx';
 import Textarea from '../ui/Textarea.jsx';
 import { createAction } from '../../api/actions.js';
 import { listEvents } from '../../api/events.js';
+import useMinDateTime from '../../hooks/useMinDateTime.js';
 import getErrorMessage from '../../lib/apiError.js';
-import { toDateTimeLocal } from '../../lib/events.js';
+import { isPastDateTime, toDateTimeLocal } from '../../lib/events.js';
 import { formatShortDate } from '../../lib/format.js';
 import { TASK_PRIORITY, TASK_PRIORITY_ORDER } from '../../lib/labels.js';
 
@@ -19,18 +20,29 @@ const EMPTY_VALUES = {
   description: ''
 };
 
-// The next morning, which is when most reminders should start.
-function dueIn(days) {
-  const date = new Date();
+// Quick due choices, always in the future. Today is 9:00 while that is still
+// ahead, otherwise the next full hour (or 23:59 at the end of the day).
+function quickDue(days, now = new Date()) {
+  const date = new Date(now);
   date.setDate(date.getDate() + days);
   date.setHours(9, 0, 0, 0);
+
+  if (days === 0 && date.getTime() < now.getTime()) {
+    const endOfDay = new Date(now);
+    endOfDay.setHours(23, 59, 0, 0);
+    date.setTime(now.getTime());
+    date.setMinutes(0, 0, 0);
+    date.setHours(date.getHours() + 1);
+    if (date.getTime() > endOfDay.getTime()) date.setTime(endOfDay.getTime());
+  }
+
   return toDateTimeLocal(date);
 }
 
 const QUICK_DUES = [
-  { label: 'Today', value: dueIn(0) },
-  { label: 'Tomorrow', value: dueIn(1) },
-  { label: 'In a week', value: dueIn(7) }
+  { label: 'Today', days: 0 },
+  { label: 'Tomorrow', days: 1 },
+  { label: 'In a week', days: 7 }
 ];
 
 function validate(values) {
@@ -39,8 +51,12 @@ function validate(values) {
   else if (values.title.trim().length > 200) {
     errors.title = 'Keep the action name to 200 characters.';
   }
-  if (values.dueAt && Number.isNaN(new Date(values.dueAt).getTime())) {
-    errors.dueAt = 'Enter a valid due date.';
+  if (values.dueAt) {
+    if (Number.isNaN(new Date(values.dueAt).getTime())) {
+      errors.dueAt = 'Enter a valid due date.';
+    } else if (isPastDateTime(values.dueAt)) {
+      errors.dueAt = 'Choose now or a later date and time.';
+    }
   }
   return errors;
 }
@@ -48,6 +64,7 @@ function validate(values) {
 // A manual action belongs to an event only when the planner picks one, so the
 // event select is optional and loads the planner's whole calendar once.
 export default function AddActionForm({ onSaved, onCancel }) {
+  const minDue = useMinDateTime();
   const [values, setValues] = useState(EMPTY_VALUES);
   const [events, setEvents] = useState([]);
   const [eventsError, setEventsError] = useState('');
@@ -164,7 +181,8 @@ export default function AddActionForm({ onSaved, onCancel }) {
               name="dueAt"
               type="datetime-local"
               label="Due"
-              hint="Optional. Quick choices set it for 9:00."
+              min={minDue}
+              hint="Optional. Choose now or a later date and time."
               value={values.dueAt}
               onChange={handleChange}
               error={errors.dueAt}
@@ -174,7 +192,7 @@ export default function AddActionForm({ onSaved, onCancel }) {
                 <button
                   key={quick.label}
                   type="button"
-                  onClick={() => setDue(quick.value)}
+                  onClick={() => setDue(quickDue(quick.days))}
                   className="h-9 rounded-full border border-line bg-surface px-3 text-[0.75rem] font-medium text-ink-soft transition-colors hover:border-line-strong hover:bg-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                 >
                   {quick.label}

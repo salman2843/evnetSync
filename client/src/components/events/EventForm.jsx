@@ -7,8 +7,9 @@ import Textarea from '../ui/Textarea.jsx';
 import { listClients } from '../../api/clients.js';
 import { createEvent, updateEvent } from '../../api/events.js';
 import { getEventTypes } from '../../api/meta.js';
+import useMinDateTime from '../../hooks/useMinDateTime.js';
 import getErrorMessage from '../../lib/apiError.js';
-import { toDateTimeLocal } from '../../lib/events.js';
+import { isPastDateTime, toDateTimeLocal } from '../../lib/events.js';
 import { EVENT_STATUS, EVENT_STATUS_ORDER } from '../../lib/labels.js';
 
 const EMPTY_VALUES = {
@@ -65,12 +66,12 @@ function validate(values, { editing, originalStart }) {
   else if (Number.isNaN(new Date(values.startAt).getTime())) {
     errors.startAt = 'Enter a valid date and time.';
   } else if (
-    new Date(values.startAt).getTime() < Date.now() - 60 * 1000 &&
+    isPastDateTime(values.startAt) &&
     !(editing && values.startAt === originalStart)
   ) {
     // An event that already happened may keep its date, but nothing can be
     // moved back into the past.
-    errors.startAt = 'Choose today or a later date.';
+    errors.startAt = 'Choose now or a later date and time.';
   }
 
   for (const [field, label] of [
@@ -98,10 +99,10 @@ const FIELD_ORDER = ['clientId', 'title', 'eventTypeId', 'customEventType', 'sta
 export default function EventForm({ event, onSaved, onCancel }) {
   const editing = Boolean(event);
   const originalStart = event ? toDateTimeLocal(event.startAt) : '';
-  const nowValue = toDateTimeLocal(new Date());
-  // An event that already happened keeps its own date selectable, so editing
-  // the venue of a past event does not force a date change.
-  const minStart = originalStart && originalStart < nowValue ? originalStart : nowValue;
+  // The earliest minute the picker offers, refreshed while the form is open.
+  // It is always the current minute so the picker never offers a past slot;
+  // an existing past event can still be saved unchanged (see validate).
+  const nowValue = useMinDateTime();
   const [values, setValues] = useState(() => initialValues(event));
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
@@ -366,8 +367,8 @@ export default function EventForm({ event, onSaved, onCancel }) {
             name="startAt"
             type="datetime-local"
             label="Date and time"
-            min={minStart}
-            hint="Choose today or a later date."
+            min={nowValue}
+            hint="Choose now or a later date and time."
             value={values.startAt}
             onChange={handleChange}
             error={errors.startAt}
