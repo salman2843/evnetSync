@@ -35,6 +35,13 @@ The API must be running (`cd server && npm run seed && npm run dev`). `npm run s
 creates three demo planners; their emails and master password are printed by the
 seed script (the password comes from `SEED_PASSWORD` in `server/.env`).
 
+## Deployment
+
+The hosted build lives on Vercel with the project root set to `client/` and
+`VITE_API_URL` pointing at the deployed API. `vercel.json` rewrites every
+non-file path to `index.html`, so React Router deep links such as `/clients`,
+`/events/:id` and a browser refresh land in the app instead of a Vercel 404.
+
 ## Design direction: warm editorial
 
 An independent planner's desk, not a generic SaaS dashboard. Ivory paper, ink
