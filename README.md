@@ -61,7 +61,7 @@ cd server
 npm install
 cp .env.example .env        # then fill in the values
 npm run dev                 # http://localhost:5000
-npm run seed                # optional demo planner and sample data
+npm run seed                # wipe local data and create three demo planners
 
 # 2. Frontend (optional for now)
 cd ../client
@@ -83,8 +83,7 @@ npm run dev                 # http://localhost:5173
 | `GOOGLE_CLIENT_ID` | No | Enables "Continue with Google" when set with the secret |
 | `GOOGLE_CLIENT_SECRET` | No | Secret from the same Google OAuth client |
 | `GOOGLE_REDIRECT_URI` | No | Must match Google Cloud exactly, defaults to `http://localhost:5000/api/auth/google/callback` |
-| `SEED_EMAIL` | No | Demo planner email for `npm run seed`, defaults to `demo@eventsync.test` |
-| `SEED_PASSWORD` | No | Demo planner password; when omitted a random one is printed once |
+| `SEED_PASSWORD` | No | Master password for all three demo planners created by `npm run seed`; required when seeding, minimum 8 characters |
 
 `server/.env` is gitignored. Keep `.env.example` up to date and never commit real secrets.
 
