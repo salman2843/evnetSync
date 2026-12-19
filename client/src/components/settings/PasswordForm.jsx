@@ -91,6 +91,7 @@ export default function PasswordForm({ onSaved, notify, hasPassword = true }) {
         {hasPassword ? (
           <PasswordField
             label="Current password"
+            required
             value={values.currentPassword}
             onChange={handleChange('currentPassword')}
             error={errors.currentPassword}
@@ -99,6 +100,7 @@ export default function PasswordForm({ onSaved, notify, hasPassword = true }) {
         ) : null}
         <PasswordField
           label="New password"
+          required
           value={values.newPassword}
           onChange={handleChange('newPassword')}
           error={errors.newPassword}
@@ -106,6 +108,7 @@ export default function PasswordForm({ onSaved, notify, hasPassword = true }) {
         />
         <PasswordField
           label="Confirm new password"
+          required
           value={values.confirmPassword}
           onChange={handleChange('confirmPassword')}
           error={errors.confirmPassword}

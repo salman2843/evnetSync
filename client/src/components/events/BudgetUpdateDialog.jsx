@@ -221,6 +221,7 @@ export default function BudgetUpdateDialog({ open, event, onClose, onSaved }) {
             min="1"
             step="1"
             label="Amount (₹)"
+            required
             placeholder="0"
             value={amount}
             onChange={(input) => {

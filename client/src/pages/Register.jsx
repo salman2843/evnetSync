@@ -162,6 +162,7 @@ export default function Register() {
               id="register-name"
               name="name"
               label="Your name"
+              required
               autoComplete="name"
               placeholder="Your full name"
               value={values.name}
@@ -175,6 +176,7 @@ export default function Register() {
               name="email"
               type="email"
               label="Email address"
+              required
               autoComplete="email"
               inputMode="email"
               autoCapitalize="none"
@@ -190,6 +192,7 @@ export default function Register() {
               id="register-password"
               name="password"
               label="Password"
+              required
               autoComplete="new-password"
               placeholder="At least 8 characters"
               hint={`Use at least ${PASSWORD_MIN_LENGTH} characters.`}
@@ -203,6 +206,7 @@ export default function Register() {
               id="register-confirm"
               name="confirmPassword"
               label="Confirm password"
+              required
               autoComplete="new-password"
               placeholder="Repeat your password"
               value={values.confirmPassword}

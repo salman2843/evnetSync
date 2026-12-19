@@ -275,6 +275,7 @@ export default function EventForm({ event, onSaved, onCancel }) {
             id="event-client"
             name="clientId"
             label="Client"
+            required
             value={values.clientId}
             onChange={handleChange}
             error={errors.clientId}
@@ -298,6 +299,7 @@ export default function EventForm({ event, onSaved, onCancel }) {
             id="event-title"
             name="title"
             label="Event name"
+            required
             placeholder="Aarav & Sana wedding"
             autoFocus
             value={values.title}
@@ -311,6 +313,7 @@ export default function EventForm({ event, onSaved, onCancel }) {
             id="event-type"
             name="eventTypeId"
             label="Event type"
+            required
             value={values.eventTypeId}
             onChange={handleChange}
             error={errors.eventTypeId}
@@ -334,6 +337,7 @@ export default function EventForm({ event, onSaved, onCancel }) {
               id="event-custom-type"
               name="customEventType"
               label="Event type name"
+              required
               placeholder="Alumni meet, community drive, ..."
               hint="This is what the calendar and event screen will show."
               value={values.customEventType}
@@ -367,8 +371,8 @@ export default function EventForm({ event, onSaved, onCancel }) {
             name="startAt"
             type="datetime-local"
             label="Date and time"
+            required
             min={nowValue}
-            hint="Choose now or a later date and time."
             value={values.startAt}
             onChange={handleChange}
             error={errors.startAt}
@@ -399,7 +403,7 @@ export default function EventForm({ event, onSaved, onCancel }) {
             name="venueName"
             label="Venue"
             placeholder="The Grand Pavilion"
-            hint="Optional. Leave blank for a virtual or client-site event."
+            hint="Leave blank for a virtual or client-site event."
             value={values.venueName}
             onChange={handleChange}
             error={errors.venueName}

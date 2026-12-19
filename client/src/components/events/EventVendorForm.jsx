@@ -171,6 +171,7 @@ export default function EventVendorForm({
               id="assignment-vendor"
               name="vendorId"
               label="Vendor"
+              required
               value={values.vendorId}
               onChange={handleChange}
               error={errors.vendorId}

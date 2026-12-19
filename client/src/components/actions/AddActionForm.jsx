@@ -152,6 +152,7 @@ export default function AddActionForm({ onSaved, onCancel }) {
             id="action-title"
             name="title"
             label="Action"
+            required
             placeholder="Call the caterer, send the deposit, ..."
             value={values.title}
             onChange={handleChange}
@@ -163,7 +164,7 @@ export default function AddActionForm({ onSaved, onCancel }) {
             id="action-event"
             name="eventId"
             label="Event"
-            hint={eventsError || 'Optional. Link this reminder to an event.'}
+            hint={eventsError || 'Link this reminder to an event.'}
             value={values.eventId}
             onChange={handleChange}
           >
@@ -182,7 +183,6 @@ export default function AddActionForm({ onSaved, onCancel }) {
               type="datetime-local"
               label="Due"
               min={minDue}
-              hint="Optional. Choose now or a later date and time."
               value={values.dueAt}
               onChange={handleChange}
               error={errors.dueAt}
@@ -228,7 +228,6 @@ export default function AddActionForm({ onSaved, onCancel }) {
             id="action-description"
             name="description"
             label="Notes"
-            hint="Optional."
             rows={3}
             value={values.description}
             onChange={handleChange}

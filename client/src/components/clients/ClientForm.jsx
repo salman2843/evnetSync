@@ -142,6 +142,7 @@ export default function ClientForm({ client, onSaved, onCancel }) {
             id="client-name"
             name="name"
             label="Client name"
+            required
             autoFocus
             autoComplete="name"
             placeholder="Full name"
@@ -155,6 +156,7 @@ export default function ClientForm({ client, onSaved, onCancel }) {
             id="client-phone"
             name="phone"
             label="Phone number"
+            required
             placeholder="98765 43210"
             hint="10-digit mobile number."
             value={values.phone}
@@ -173,7 +175,6 @@ export default function ClientForm({ client, onSaved, onCancel }) {
             label="Email address"
             autoComplete="email"
             placeholder="name@example.com"
-            hint="Optional."
             value={values.email}
             onChange={handleChange}
             error={errors.email}
@@ -205,7 +206,6 @@ export default function ClientForm({ client, onSaved, onCancel }) {
             label="Company"
             autoComplete="organization"
             placeholder="Company or family name"
-            hint="Optional."
             value={values.company}
             onChange={handleChange}
           />

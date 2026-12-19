@@ -1,9 +1,11 @@
 import { forwardRef, useId } from 'react';
+import FieldLabel from './FieldLabel.jsx';
 
 // Labelled text input with an optional trailing control (for example the
-// password reveal button), a hint, and an inline error message.
+// password reveal button), a hint, and an inline error message. Pass
+// `required` to mark the label with * and announce it as required.
 const TextField = forwardRef(function TextField(
-  { label, error, hint, id, className = '', trailing, ...props },
+  { label, error, hint, id, className = '', trailing, required = false, ...props },
   ref
 ) {
   const autoId = useId();
@@ -14,18 +16,16 @@ const TextField = forwardRef(function TextField(
 
   return (
     <div className={className}>
-      <label
-        htmlFor={fieldId}
-        className="mb-2 block text-[0.8rem] font-medium tracking-[0.01em] text-ink-soft"
-      >
+      <FieldLabel htmlFor={fieldId} required={required}>
         {label}
-      </label>
+      </FieldLabel>
 
       <div className="relative">
         <input
           ref={ref}
           id={fieldId}
           aria-invalid={error ? 'true' : undefined}
+          aria-required={required ? 'true' : undefined}
           aria-describedby={describedBy}
           className={[
             'h-11 w-full rounded-field border bg-surface px-3.5 text-[0.95rem] text-ink',

@@ -1,11 +1,12 @@
 import { forwardRef, useId } from 'react';
+import FieldLabel from './FieldLabel.jsx';
 
 // Phone entry with the country code in its own box: the planner types only the
 // ten national digits, and the form saves one E.164 string.
 // onChange receives `{ target: { name, value } }` with the digits already
 // cleaned, so a form's shared handleChange works without a special case.
 const PhoneField = forwardRef(function PhoneField(
-  { label, name, value = '', onChange, error, hint, id, className = '', dialCode = '+91', ...props },
+  { label, name, value = '', onChange, error, hint, id, className = '', dialCode = '+91', required = false, ...props },
   ref
 ) {
   const autoId = useId();
@@ -23,12 +24,9 @@ const PhoneField = forwardRef(function PhoneField(
 
   return (
     <div className={className}>
-      <label
-        htmlFor={fieldId}
-        className="mb-2 block text-[0.8rem] font-medium tracking-[0.01em] text-ink-soft"
-      >
+      <FieldLabel htmlFor={fieldId} required={required}>
         {label}
-      </label>
+      </FieldLabel>
 
       <div
         className={[
@@ -57,6 +55,7 @@ const PhoneField = forwardRef(function PhoneField(
           value={value}
           onChange={handleChange}
           aria-invalid={error ? 'true' : undefined}
+          aria-required={required ? 'true' : undefined}
           aria-describedby={describedBy}
           className="h-full w-full bg-transparent px-3.5 text-[0.95rem] text-ink placeholder:text-muted focus:outline-none"
           {...props}

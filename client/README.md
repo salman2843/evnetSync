@@ -123,9 +123,9 @@ client/src/
                   DashboardSkeleton, EmptyWorkspace
     settings/     ProfileForm, BusinessForm, PasswordForm
     layout/       AppShell (sidebar, mobile header and tab bar), AccountMenu
-    ui/           Button, TextField, PasswordField, PhoneField, Select, Textarea,
-                  Badge, Panel, Skeleton, Drawer, ConfirmDialog, Toast,
-                  FilterChips, ChoiceFilter, MultiSelectChips
+    ui/           FieldLabel, Button, TextField, PasswordField, PhoneField,
+                  Select, Textarea, Badge, Panel, Skeleton, Drawer, ConfirmDialog,
+                  Toast, FilterChips, ChoiceFilter, MultiSelectChips
     BrandMark, BusinessMark (logo / monogram), FullScreenLoader, ProtectedRoute
   context/        AuthContext.jsx (token, user, login, register,
                   loginWithToken, logout, updateUser)
@@ -405,7 +405,13 @@ shown on the email input, not in the form banner.
 
 ### Forms
 
-- Every control has a visible `<label>` linked with `htmlFor`.
+- Every control has a visible `<label>` linked with `htmlFor`; primitives share
+  `FieldLabel`. Mark required fields with `required` so the label shows a small
+  red `*` and the control carries `aria-required`. Leave optional fields unmarked
+  and never write "Optional." in a hint.
+- Hints explain format or consequences only (for example "Start with https://.").
+  Do not repeat what the picker already enforces, such as "Choose now or a later
+  date and time."
 - Errors sit under their field and set `aria-invalid` + `aria-describedby`.
 - Validate on submit, clear the field error as soon as the visitor types.
 - Show a form-level `role="alert"` for server failures.

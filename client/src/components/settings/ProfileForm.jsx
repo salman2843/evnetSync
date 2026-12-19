@@ -56,6 +56,7 @@ export default function ProfileForm({ user, onSaved, notify }) {
         <div className="grid gap-5 sm:grid-cols-2">
           <TextField
             label="Your name"
+            required
             value={name}
             onChange={(event) => {
               setName(event.target.value);

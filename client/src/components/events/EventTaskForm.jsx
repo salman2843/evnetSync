@@ -105,6 +105,7 @@ export default function EventTaskForm({ eventId, task, onSaved, onCancel }) {
             id="task-title"
             name="title"
             label="Task"
+            required
             placeholder="Confirm the caterer, send the invites, ..."
             value={values.title}
             onChange={handleChange}
@@ -117,7 +118,6 @@ export default function EventTaskForm({ eventId, task, onSaved, onCancel }) {
             type="datetime-local"
             label="Due"
             min={minDue}
-            hint="Optional. Choose now or a later date and time."
             value={values.dueAt}
             onChange={handleChange}
             error={errors.dueAt}

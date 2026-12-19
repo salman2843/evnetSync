@@ -1,8 +1,9 @@
 import { forwardRef, useId } from 'react';
+import FieldLabel from './FieldLabel.jsx';
 
 // Same contract as TextField, for the longer fields (address, notes).
 const Textarea = forwardRef(function Textarea(
-  { label, error, hint, id, className = '', rows = 3, ...props },
+  { label, error, hint, id, className = '', rows = 3, required = false, ...props },
   ref
 ) {
   const autoId = useId();
@@ -13,18 +14,16 @@ const Textarea = forwardRef(function Textarea(
 
   return (
     <div className={className}>
-      <label
-        htmlFor={fieldId}
-        className="mb-2 block text-[0.8rem] font-medium tracking-[0.01em] text-ink-soft"
-      >
+      <FieldLabel htmlFor={fieldId} required={required}>
         {label}
-      </label>
+      </FieldLabel>
 
       <textarea
         ref={ref}
         id={fieldId}
         rows={rows}
         aria-invalid={error ? 'true' : undefined}
+        aria-required={required ? 'true' : undefined}
         aria-describedby={describedBy}
         className={[
           'w-full resize-y rounded-field border bg-surface px-3.5 py-3 text-[0.95rem] leading-relaxed text-ink',

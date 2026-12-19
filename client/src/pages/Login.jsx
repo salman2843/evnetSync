@@ -121,6 +121,7 @@ export default function Login() {
               name="email"
               type="email"
               label="Email address"
+              required
               autoComplete="email"
               inputMode="email"
               autoCapitalize="none"
@@ -136,6 +137,7 @@ export default function Login() {
               id="login-password"
               name="password"
               label="Password"
+              required
               autoComplete="current-password"
               placeholder="Your password"
               value={values.password}

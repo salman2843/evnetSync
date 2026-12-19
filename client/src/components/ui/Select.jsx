@@ -1,10 +1,12 @@
 import { forwardRef, useId } from 'react';
 import { ChevronDown } from 'lucide-react';
+import FieldLabel from './FieldLabel.jsx';
 
 // Labelled native select. Native is deliberate: it gives every phone the picker
-// the planner already knows, and it stays keyboard accessible for free.
+// the planner already knows, and it stays keyboard accessible for free. Pass
+// `required` to mark the label with * and announce it as required.
 const Select = forwardRef(function Select(
-  { label, error, hint, id, className = '', children, ...props },
+  { label, error, hint, id, className = '', children, required = false, ...props },
   ref
 ) {
   const autoId = useId();
@@ -15,18 +17,16 @@ const Select = forwardRef(function Select(
 
   return (
     <div className={className}>
-      <label
-        htmlFor={fieldId}
-        className="mb-2 block text-[0.8rem] font-medium tracking-[0.01em] text-ink-soft"
-      >
+      <FieldLabel htmlFor={fieldId} required={required}>
         {label}
-      </label>
+      </FieldLabel>
 
       <div className="relative">
         <select
           ref={ref}
           id={fieldId}
           aria-invalid={error ? 'true' : undefined}
+          aria-required={required ? 'true' : undefined}
           aria-describedby={describedBy}
           className={[
             'h-11 w-full appearance-none rounded-field border bg-surface pl-3.5 pr-10 text-[0.95rem] text-ink',
