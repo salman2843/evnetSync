@@ -46,7 +46,7 @@ export default function EventsToolbar({
         </p>
       </div>
 
-      {/* Two selects on a phone, two chip rows on a desktop. */}
+      {/* Two selects on a phone, two underline tab rows on a desktop. */}
       <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
         <ChoiceFilter
           id="events-status"

@@ -1,5 +1,5 @@
-// A field of toggle chips for "pick any that apply". Same look as FilterChips,
-// but the value is a list, so the form can assign several service categories.
+// A field of toggle tags for "pick any that apply". The value is a list, so
+// the form can assign several service categories.
 export default function MultiSelectChips({ label, options, value = [], onChange, hint, error }) {
   function toggle(id) {
     onChange(value.includes(id) ? value.filter((item) => item !== id) : [...value, id]);

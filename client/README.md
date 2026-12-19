@@ -31,9 +31,9 @@ npm run dev               # http://localhost:5173
 npm run build
 ```
 
-The API must be running (`cd server && npm run seed && npm run dev`). For a
-working account use the seeded planner (`demo@eventsync.test` and the password
-printed by the seed script, or `SEED_PASSWORD`).
+The API must be running (`cd server && npm run seed && npm run dev`). `npm run seed`
+creates three demo planners; their emails and master password are printed by the
+seed script (the password comes from `SEED_PASSWORD` in `server/.env`).
 
 ## Design direction: warm editorial
 
@@ -94,7 +94,8 @@ Fraunces (display) and Inter (UI) load from Google Fonts in `index.html` with
 ### Shape and depth
 
 - Radius: `rounded-card` (16px) for panels, `rounded-field` (10px) for controls,
-  `rounded-full` for pills.
+  `rounded-full` for status pills. List filters use square underline tabs
+  (`FilterChips`), never rounded pills.
 - Shadows: `shadow-field` (inputs), `shadow-button`, `shadow-card` (larger panels).
 - Spacing rhythm: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64. More space above a
   heading than below it.
@@ -182,12 +183,13 @@ links, next event, notes (three lines) and one-tap WhatsApp / Call / Email.
 
 ### Filters on a phone
 
-`ui/ChoiceFilter` shows the filter as pills from `sm` up and as the same native
-`<select>` below it. Only the branch that is visible is in the tab order, so a
-phone spends one compact row on filters instead of two wrapped chip rows, and
-the first cards (or the next-event spotlight) are visible without scrolling.
-Clients, Vendors and Events all use it; add it to a new list screen instead of
-putting `FilterChips` on a phone.
+`ui/ChoiceFilter` shows the filter as square underline tabs from `sm` up and as
+the same native `<select>` below it. Only the branch that is visible is in the
+tab order, so a phone spends one compact row on filters instead of two wrapped
+tab rows, and the first cards (or the next-event spotlight) are visible without
+scrolling. Clients and Events use it; add it to a new list screen instead of
+putting `FilterChips` on a phone. The active tab is terracotta text on a 2px
+terracotta rule over a hairline baseline; tabs are at least 44px tall.
 
 ## Vendors screen
 
@@ -248,7 +250,8 @@ member since), **Your business** (business name and logo) and **Password**.
   the client only inserts the month headings.
 - **Toolbar** — debounced search over the event and client name, a status filter,
   and an Upcoming / Past / All dates scope. On a phone both filters are native
-  selects (see *Filters on a phone* above); from `sm` up they are chip rows.
+  selects (see *Filters on a phone* above); from `sm` up they are underline tab
+  rows.
   Every change resets to fresh results; old rows are cleared so stale data is
   never read as the new filter.
 - **Four empty states**, each with its own next action: no matches (clear the
@@ -267,10 +270,11 @@ member since), **Your business** (business name and logo) and **Password**.
 server returns every action once (`GET /actions?status=all`); the page keeps the
 counts and filters in `lib/actionFilters.js`, so switching tabs is instant.
 
-- **Filters** — Open, Overdue, Today, Next 7 days and Done, each with its count.
-  Overdue means the due day is before today, so something due at 9:00 this morning
-  still reads as "Due today" in both the tab and the row badge. On a phone the
-  filters become one native select with the counts in its option labels.
+- **Filters** — Open, Overdue, Today, Next 7 days and Done on the shared
+  `ChoiceFilter`: square underline tabs with the count beside each label on a wide
+  screen, one native select with counts in its option labels on a phone. Overdue
+  means the due day is before today, so something due at 9:00 this morning still
+  reads as "Due today" in both the tab and the row badge.
 - **Rows** — checkbox, title, notes, priority, source (Suggested / Added by you),
   due pill and a link to the event's Actions tab. Ticking completes the action;
   ticking a finished row reopens it.

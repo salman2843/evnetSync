@@ -29,7 +29,7 @@ export default function ClientsToolbar({
         autoComplete="off"
       />
 
-      {/* Two short selects on a phone, status pills plus a sort picker on desktop. */}
+      {/* Two short selects on a phone, status tabs plus a sort picker on desktop. */}
       <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
         <ChoiceFilter
           id="clients-status"
